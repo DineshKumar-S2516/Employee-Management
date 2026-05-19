@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Employee Management</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="container">
+    <header class="app-header">
+        <div class="brand-block">
+            <span class="eyebrow">Workforce directory</span>
+            <h1>Employee Management</h1>
+        </div>
+
+        <div class="header-actions">
+            <span class="role-pill"
+                  th:text="${isAdmin} ? 'Administrator' : 'Read-only employee'">
+                Read-only employee
+            </span>
+
+            <form action="/logout" method="post" class="logout-form">
+                <button type="submit">Sign Out</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${message}" class="alert alert-success">
+        <p th:text="${message}"></p>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+        <p th:text="${error}"></p>
+    </div>
+
+    <div th:if="${param.accessDenied}" class="alert alert-danger">
+        Admin access is required for that action.
+    </div>
+
+    <section class="control-panel" th:if="${isAdmin}">
+        <form th:action="@{/saveEmployee}"
+              method="post"
+              class="employee-form">
+
+            <input type="text"
+                   name="name"
+                   placeholder="Employee Name"
+                   required>
+
+            <input type="email"
+                   name="email"
+                   placeholder="Email"
+                   required>
+
+            <input type="text"
+                   name="department"
+                   placeholder="Department"
+                   required>
+
+            <button type="submit">
+                Save
+            </button>
+
+        </form>
+
+        <form th:action="@{/importEmployees}"
+              method="post"
+              enctype="multipart/form-data"
+              class="import-form"
+              id="importForm">
+
+            <label for="importFile"
+                   class="drop-zone"
+                   id="dropZone">
+                <span class="drop-zone-title">
+                    Drop a file here or choose one
+                </span>
+                <span class="drop-zone-help">
+                    Accepted: .xlsx, .xls, .csv, .pdf
+                </span>
+                <span class="drop-zone-file"
+                      id="dropZoneFile">
+                    No file selected
+                </span>
+            </label>
+
+            <input id="importFile"
+                   class="file-input"
+                   type="file"
+                   name="file"
+                   accept=".xlsx,.xls,.csv,.pdf,application/pdf"
+                   required>
+
+            <button type="submit">
+                Import Data
+            </button>
+
+        </form>
+    </section>
+
+    <section class="data-toolbar">
+        <div class="metric-strip">
+            <span class="metric-value" th:text="${#lists.size(employees)}">0</span>
+            <span>Employee records</span>
+        </div>
+
+        <div class="export-actions">
+            <a th:href="@{/export/pdf}">
+                <button>Export PDF</button>
+            </a>
+
+            <a th:href="@{/export/excel}">
+                <button>Export Excel</button>
+            </a>
+        </div>
+    </section>
+
+    <div class="table-shell">
+        <table>
+
+        <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th th:if="${isAdmin}">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="emp, rowStat : ${employees}">
+
+            <td th:text="${rowStat.count}"></td>
+
+            <td th:text="${emp.name}"></td>
+
+            <td th:text="${emp.email}"></td>
+
+            <td th:text="${emp.department}"></td>
+
+            <td th:if="${isAdmin}" class="actions-cell">
+
+                <a th:href="@{/showFormForUpdate/{id}(id=${emp.id})}"
+                   class="btn btn-edit ">
+                    Edit
+                </a>
+
+                <a th:href="@{/deleteEmployee/{id}(id=${emp.id})}"
+                   class="btn btn-delete">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(employees)}">
+            <td th:colspan="${isAdmin} ? 5 : 4" class="empty-row">
+                No employee records available.
+            </td>
+        </tr>
+
+        </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const dropZone = document.getElementById("dropZone");
+    const importFile = document.getElementById("importFile");
+    const dropZoneFile = document.getElementById("dropZoneFile");
+
+    if (dropZone && importFile && dropZoneFile) {
+    function showSelectedFile() {
+        const file = importFile.files[0];
+        dropZoneFile.textContent = file ? file.name : "No file selected";
+    }
+
+    importFile.addEventListener("change", showSelectedFile);
+
+    dropZone.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        dropZone.classList.add("drop-zone-active");
+    });
+
+    dropZone.addEventListener("dragleave", function () {
+        dropZone.classList.remove("drop-zone-active");
+    });
+
+    dropZone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        dropZone.classList.remove("drop-zone-active");
+
+        if (event.dataTransfer.files.length > 0) {
+            importFile.files = event.dataTransfer.files;
+            showSelectedFile();
+        }
+    });
+    }
+</script>
+
+</body>
+</html>

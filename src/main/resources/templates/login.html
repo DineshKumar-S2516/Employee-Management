@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-page">
+
+<main class="auth-shell">
+    <section class="auth-panel">
+        <span class="eyebrow" id="loginEyebrow">Employee portal</span>
+        <h1 id="loginTitle">Employee Login</h1>
+
+        <div class="login-switch" aria-label="Choose login type">
+            <button type="button" class="login-mode-button active" data-mode="EMPLOYEE">
+                Employee
+            </button>
+            <button type="button" class="login-mode-button" data-mode="ADMIN">
+                Admin
+            </button>
+        </div>
+
+        <p class="auth-note" id="loginNote">
+            Employee access lets you view employee records and export reports.
+        </p>
+
+        <div th:if="${message}" class="alert alert-success">
+            <p th:text="${message}"></p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger">
+            <p th:text="${error}"></p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger">
+            Invalid username or password.
+        </div>
+
+        <div th:if="${param.logout}" class="alert alert-success">
+            You have been logged out.
+        </div>
+
+        <form action="/login"
+              method="post"
+              class="auth-form">
+
+            <input type="hidden" name="loginType" id="loginType" value="EMPLOYEE">
+
+            <input type="text"
+                   name="username"
+                   placeholder="Username"
+                   required>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Password"
+                   required>
+
+            <button type="submit">
+                <span id="loginButtonText">Login as Employee</span>
+            </button>
+        </form>
+
+        <div class="auth-links" id="employeeAuthLinks">
+            <a href="/signup-page" class="text-link">Create Account</a>
+            <a href="/forgot-password" class="text-link">Forgot Password?</a>
+        </div>
+    </section>
+</main>
+
+<script>
+    const modeButtons = document.querySelectorAll(".login-mode-button");
+    const loginType = document.getElementById("loginType");
+    const loginTitle = document.getElementById("loginTitle");
+    const loginEyebrow = document.getElementById("loginEyebrow");
+    const loginNote = document.getElementById("loginNote");
+    const loginButtonText = document.getElementById("loginButtonText");
+    const employeeAuthLinks = document.getElementById("employeeAuthLinks");
+
+    const loginContent = {
+        EMPLOYEE: {
+            eyebrow: "Employee portal",
+            title: "Employee Login",
+            note: "Employee access lets you view employee records and export reports.",
+            button: "Login as Employee"
+        },
+        ADMIN: {
+            eyebrow: "Admin console",
+            title: "Admin Login",
+            note: "Admin access unlocks employee create, update, delete, and import tools.",
+            button: "Login as Admin"
+        }
+    };
+
+    function setLoginMode(mode) {
+        const nextMode = mode === "ADMIN" ? "ADMIN" : "EMPLOYEE";
+        const content = loginContent[nextMode];
+
+        loginType.value = nextMode;
+        loginEyebrow.textContent = content.eyebrow;
+        loginTitle.textContent = content.title;
+        loginNote.textContent = content.note;
+        loginButtonText.textContent = content.button;
+        employeeAuthLinks.classList.toggle("is-hidden", nextMode === "ADMIN");
+
+        modeButtons.forEach((button) => {
+            button.classList.toggle("active", button.dataset.mode === nextMode);
+        });
+    }
+
+    modeButtons.forEach((button) => {
+        button.addEventListener("click", () => setLoginMode(button.dataset.mode));
+    });
+
+    const queryMode = new URLSearchParams(window.location.search).get("mode");
+    setLoginMode(queryMode === "admin" ? "ADMIN" : "EMPLOYEE");
+</script>
+
+</body>
+</html>

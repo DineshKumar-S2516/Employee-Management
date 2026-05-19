@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Edit Employee</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="container form-container">
+    <header class="app-header">
+        <div class="brand-block">
+            <span class="eyebrow">Directory update</span>
+            <h1>Edit Employee</h1>
+        </div>
+
+        <a th:href="@{/}" class="button-link secondary-action">Back to Dashboard</a>
+    </header>
+
+    <form th:action="@{/saveEmployee}"
+          th:object="${employee}"
+          method="post"
+          class="auth-form form-page">
+
+        <input type="hidden" th:field="*{id}">
+
+        <input type="text"
+               th:field="*{name}"
+               placeholder="Employee Name"
+               required>
+
+        <input type="email"
+               th:field="*{email}"
+               placeholder="Email"
+               required>
+
+        <input type="text"
+               th:field="*{department}"
+               placeholder="Department"
+               required>
+
+        <button type="submit">
+            Update Employee
+        </button>
+
+    </form>
+</div>
+
+</body>
+</html>
